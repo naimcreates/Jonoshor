@@ -13,25 +13,53 @@
 
 ## চালু করা
 
-প্রকল্পটি IntelliJ IDEA-তে খুলুন এবং IntelliJ-এর bundled Maven ব্যবহার করুন। `mvnw` ব্যবহার করার দরকার নেই।
+আগে MySQL চালু করে database তৈরি করুন। Table নিজে বানাতে হবে না, app প্রথম run-এ তৈরি করে নেবে।
 
-1. MySQL চালু করে database তৈরি করুন:
+```sql
+CREATE DATABASE jonoshor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-   ```sql
-   CREATE DATABASE jonoshor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ডিফল্ট DB username `root`, password খালি। আপনার MySQL-এ password থাকলে run করার আগে environment variable দিন:
+
+```text
+DB_USERNAME=root
+DB_PASSWORD=your-mysql-password
+```
+
+### VS Code দিয়ে
+
+1. VS Code-এ **Extension Pack for Java** (Microsoft) install করুন। JDK 25 না থাকলে extension download করতে বলবে।
+2. Project folder VS Code-এ খুলুন, তারপর Terminal → New Terminal।
+3. Backend চালান (React frontend-এর build করা file এর ভিতরেই আছে):
+
+   Windows PowerShell:
+
+   ```powershell
+   $env:DB_PASSWORD="your-mysql-password"; .\mvnw.cmd spring-boot:run
    ```
 
-2. প্রয়োজনে environment variables দিন। ডিফল্ট হলো `DB_USERNAME=root`, `DB_PASSWORD=changeme`; JWT secret অবশ্যই কমপক্ষে 32 UTF-8 byte হতে হবে।
+   Mac/Linux:
 
-   ```text
-   DB_USERNAME=root
-   DB_PASSWORD=changeme
-   JWT_SECRET=replace-this-with-a-secret-of-at-least-32-bytes
+   ```bash
+   DB_PASSWORD=your-mysql-password ./mvnw spring-boot:run
    ```
 
-3. IntelliJ Maven tool window-তে `compile` চালান, তারপর `spring-boot:run` goal চালান। সফল startup-এর পর খুলুন `http://localhost:8080`। Hibernate `ddl-auto=update` দিয়ে schema তৈরি/আপডেট করে।
+   MySQL password না থাকলে শুধু `.\mvnw.cmd spring-boot:run` (Windows) বা `./mvnw spring-boot:run` (Mac/Linux) চালালেই হবে।
+4. Console-এ `Started JonossorApplication` এলে browser-এ খুলুন `http://localhost:8080`।
 
-4. Unit test চালাতে Maven tool window-তে `test` goal চালান।
+শুধু frontend-এ কাজ করতে চাইলে Node.js লাগবে। Backend 8080-তে চালু রেখে আরেকটা terminal-এ:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+তারপর খুলুন `http://localhost:5173`। Code বদলালে page নিজে update হবে, API call backend-এ যাবে।
+
+### IntelliJ IDEA দিয়ে
+
+Project IntelliJ-তে খুলুন, Maven tool window-তে `spring-boot:run` goal চালান, তারপর খুলুন `http://localhost:8080`। Unit test-এর জন্য `test` goal।
 
 Application configuration: `src/main/resources/application.properties`। Database URL-এ `useSSL=false`, `serverTimezone=Asia/Dhaka`, এবং `characterEncoding=utf8` আছে।
 
