@@ -1,0 +1,167 @@
+classDiagram
+    class User {
+        -Long id
+        -String name
+        -String email
+        -String password
+        -Role role
+        -LocalDateTime createdAt
+    }
+    class Issue {
+        <<abstract>>
+        -Long id
+        -String title
+        -String description
+        -IssueStatus status
+        -String district
+        -String sourceLink
+        -String rejectionReason
+        -boolean hidden
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        +getCategoryName()* String
+        +calculateBaseSeverity()* int
+        +getDaysUnresolved() long
+        +isPubliclyVisible() boolean
+    }
+    class CorruptionIssue {
+        -BigDecimal estimatedAmountBdt
+        -String accusedOrganization
+        +calculateBaseSeverity() int
+    }
+    class CrimeIssue {
+        -String crimeType
+        -String policeCaseNumber
+        +calculateBaseSeverity() int
+    }
+    class FakeNewsIssue {
+        -String claimText
+        -String spreadPlatform
+        +calculateBaseSeverity() int
+    }
+    class PublicServiceIssue {
+        -String affectedAuthority
+        -Integer affectedPeopleCount
+        +calculateBaseSeverity() int
+    }
+    class TimelineEntry {
+        -Long id
+        -LocalDateTime entryDate
+        -String title
+        -String details
+        -String sourceLink
+        -LocalDateTime createdAt
+        -boolean systemGenerated
+    }
+    class IssueFactory {
+        +create(IssueRequest) Issue
+        +update(Issue, IssueRequest) void
+    }
+    class AuthService
+    class IssueService
+    class TimelineService
+    class IssueMapper
+    class Role {
+        <<enumeration>>
+        CITIZEN
+        VERIFIER
+        OFFICIAL
+        ADMIN
+    }
+    class IssueStatus {
+        <<enumeration>>
+        PENDING_APPROVAL
+        REJECTED
+        REPORTED
+        UNDER_INVESTIGATION
+        IN_COURT
+        RESOLVED
+        STALLED
+    }
+
+    class Claim {
+        -Long id
+        -String title
+        -String statement
+        -String sourceLink
+        -ClaimStatus status
+        -boolean hidden
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+    }
+    class VerificationRecord {
+        -Long id
+        -ClaimStatus verdict
+        -VerificationLevel level
+        -String rationale
+        -String sourceLinks
+        -LocalDateTime createdAt
+    }
+    class CorrectionEntry {
+        -Long id
+        -String action
+        -String oldValue
+        -String newValue
+        -String note
+        -LocalDateTime createdAt
+    }
+    class Evidence {
+        -Long id
+        -String fileName
+        -String contentType
+        -long sizeBytes
+        -String description
+        -LocalDateTime createdAt
+    }
+    class Source {
+        -Long id
+        -String name
+        -String url
+        -SourceType type
+        -int reliabilityScore
+        -LocalDateTime createdAt
+    }
+    class Report {
+        -Long id
+        -ReportTargetType targetType
+        -Long targetId
+        -String reason
+        -ReportStatus status
+        -String resolutionNote
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+    }
+    class ClaimStatus {
+        <<enumeration>>
+        UNVERIFIED
+        UNDER_REVIEW
+        VERIFIED
+        FALSE
+        MISLEADING
+    }
+
+    Issue <|-- CorruptionIssue
+    Issue <|-- CrimeIssue
+    Issue <|-- FakeNewsIssue
+    Issue <|-- PublicServiceIssue
+    User "1" --> "0..*" Issue : submits
+    Issue "1" *-- "0..*" TimelineEntry : timeline
+    User "0..1" --> "0..*" TimelineEntry : adds
+    User --> Role
+    Issue --> IssueStatus
+    IssueFactory ..> Issue
+    AuthService ..> User
+    IssueService ..> IssueFactory
+    IssueService ..> IssueMapper
+    TimelineService ..> TimelineEntry
+    User "1" --> "0..*" Claim : submits
+    Issue "0..1" --> "0..*" Claim : linked claims
+    Claim "1" *-- "0..*" VerificationRecord : verdict history
+    User "1" --> "0..*" VerificationRecord : verifies
+    Claim "1" *-- "0..*" CorrectionEntry : correction log
+    Claim "0..1" --> "0..*" Evidence : evidence
+    Issue "0..1" --> "0..*" Evidence : evidence
+    User "1" --> "0..*" Evidence : uploads
+    User "1" --> "0..*" Source : adds
+    User "1" --> "0..*" Report : reports
+    Claim --> ClaimStatus

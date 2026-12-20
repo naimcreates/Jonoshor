@@ -1,0 +1,125 @@
+erDiagram
+    APP_USERS {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR email UK
+        VARCHAR password
+        VARCHAR role
+        DATETIME created_at
+    }
+    ISSUES {
+        BIGINT id PK
+        VARCHAR issue_type
+        VARCHAR title
+        TEXT description
+        VARCHAR status
+        VARCHAR district
+        VARCHAR source_link
+        VARCHAR rejection_reason
+        BOOLEAN hidden
+        DATETIME created_at
+        DATETIME updated_at
+        BIGINT submitted_by_id FK
+        DECIMAL estimated_amount_bdt "nullable; corruption subtype"
+        VARCHAR accused_organization "nullable; corruption subtype"
+        VARCHAR crime_type "nullable; crime subtype"
+        VARCHAR police_case_number "nullable; crime subtype"
+        TEXT claim_text "nullable; fake news subtype"
+        VARCHAR spread_platform "nullable; fake news subtype"
+        VARCHAR affected_authority "nullable; public service subtype"
+        INT affected_people_count "nullable; public service subtype"
+    }
+    TIMELINE_ENTRIES {
+        BIGINT id PK
+        BIGINT issue_id FK
+        DATETIME entry_date
+        VARCHAR title
+        TEXT details
+        VARCHAR source_link
+        BIGINT added_by_id FK "nullable for system-only attribution"
+        DATETIME created_at
+        BOOLEAN system_generated
+    }
+
+    APP_USERS ||--o{ ISSUES : submits
+    ISSUES ||--o{ TIMELINE_ENTRIES : contains
+    APP_USERS o|--o{ TIMELINE_ENTRIES : adds
+
+    CLAIMS {
+        BIGINT id PK
+        VARCHAR title
+        TEXT statement
+        VARCHAR source_link
+        BIGINT issue_id FK "nullable"
+        BIGINT submitted_by_id FK
+        VARCHAR status
+        BOOLEAN hidden
+        DATETIME created_at
+        DATETIME updated_at
+    }
+    VERIFICATION_RECORDS {
+        BIGINT id PK
+        BIGINT claim_id FK
+        BIGINT verifier_id FK
+        VARCHAR verdict
+        VARCHAR level
+        TEXT rationale
+        TEXT source_links
+        DATETIME created_at
+    }
+    CORRECTION_ENTRIES {
+        BIGINT id PK
+        BIGINT claim_id FK
+        BIGINT actor_id FK
+        VARCHAR action
+        TEXT old_value
+        TEXT new_value
+        VARCHAR note
+        DATETIME created_at
+    }
+    EVIDENCE {
+        BIGINT id PK
+        VARCHAR file_name
+        VARCHAR stored_name UK
+        VARCHAR content_type
+        BIGINT size_bytes
+        VARCHAR description
+        BIGINT claim_id FK "nullable"
+        BIGINT issue_id FK "nullable"
+        BIGINT uploaded_by_id FK
+        DATETIME created_at
+    }
+    SOURCES {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR url UK
+        VARCHAR type
+        INT reliability_score
+        BIGINT created_by_id FK
+        DATETIME created_at
+    }
+    REPORTS {
+        BIGINT id PK
+        VARCHAR target_type
+        BIGINT target_id
+        BIGINT reporter_id FK
+        VARCHAR reason
+        VARCHAR status
+        BIGINT resolved_by_id FK "nullable"
+        VARCHAR resolution_note
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    APP_USERS ||--o{ CLAIMS : submits
+    ISSUES o|--o{ CLAIMS : "linked to"
+    CLAIMS ||--o{ VERIFICATION_RECORDS : "verdict history"
+    APP_USERS ||--o{ VERIFICATION_RECORDS : verifies
+    CLAIMS ||--o{ CORRECTION_ENTRIES : "correction log"
+    APP_USERS ||--o{ CORRECTION_ENTRIES : acts
+    CLAIMS o|--o{ EVIDENCE : has
+    ISSUES o|--o{ EVIDENCE : has
+    APP_USERS ||--o{ EVIDENCE : uploads
+    APP_USERS ||--o{ SOURCES : adds
+    APP_USERS ||--o{ REPORTS : reports
+    APP_USERS o|--o{ REPORTS : resolves

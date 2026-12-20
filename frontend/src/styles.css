@@ -1,0 +1,75 @@
+/* Jonoshor site styles — ported from the original static site (css/site.css).
+   Same tokens and class names so the React pages match the old design.
+   Phase 2 additions (claim/report badges, score bar) reuse the same colours. */
+
+:root {
+  --ink: #172b3a;
+  --muted: #667985;
+  --navy: #123347;
+  --teal: #127e78;
+  --paper: #f4f7f7;
+  --line: #dfe8e8;
+}
+
+body { background: var(--paper); color: var(--ink); min-height: 100vh; font-family: Inter, "Noto Sans Bengali", "Nirmala UI", sans-serif; }
+a, p, h1, h2, h3, h4, h5, span, label, button, .meta-line, .status-badge { overflow-wrap: anywhere; }
+a { color: #08736f; }
+a:hover { color: #075b58; }
+.site-nav { background: var(--navy); box-shadow: 0 3px 12px #1233471c; }
+.navbar-brand { font-weight: 800; letter-spacing: .02em; }
+.navbar-nav { min-width: 0; }
+.navbar-nav .nav-link { white-space: normal; }
+.navbar-nav .nav-item { min-width: 0; }
+.site-nav .btn { white-space: normal; }
+.brand-logo { display: block; width: 2rem; height: 2rem; margin-right: .45rem; object-fit: contain; flex: 0 0 auto; }
+.hero-panel { color: #fff; border-radius: 1.25rem; background: linear-gradient(120deg, #123347, #127e78); box-shadow: 0 18px 45px #12334720; }
+.hero-panel p { color: #e0f0ee; max-width: 48rem; }
+.eyebrow { color: var(--teal); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.hero-panel .eyebrow { color: #c0efdf; }
+.surface-card { background: #fff; border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 8px 25px #153d4d0a; }
+.narrow-page { max-width: 760px; margin-inline: auto; }
+.issue-card { height: 100%; transition: transform .15s ease, box-shadow .15s ease; }
+.issue-card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px #153d4d12; }
+.issue-card-title { color: var(--ink); text-decoration: none; }
+.issue-card-title:hover { color: var(--teal); }
+.meta-line { color: var(--muted); font-size: .92rem; }
+.status-badge { display: inline-block; border-radius: 999px; padding: .35rem .7rem; font-size: .76rem; font-weight: 800; white-space: normal; max-width: 100%; }
+.status-pending { background: #fff1bf; color: #684c00; }
+.status-rejected { background: #f8d7da; color: #842029; }
+.status-reported { background: #dbeafe; color: #174ea6; }
+.status-investigation { background: #ffdfc2; color: #803d00; }
+.status-court { background: #eadcff; color: #56259a; }
+.status-resolved { background: #d9f2df; color: #17612d; }
+.status-stalled { background: #f8d7da; color: #842029; }
+/* Phase 2 badges, same palette as the status badges above */
+.status-unverified { background: #edf3f2; color: #526b73; }
+.claim-verified { background: #d9f2df; color: #17612d; }
+.claim-false { background: #f8d7da; color: #842029; }
+.claim-misleading { background: #fff1bf; color: #684c00; }
+.claim-under-review { background: #dbeafe; color: #174ea6; }
+.report-open { background: #fff1bf; color: #684c00; }
+.report-resolved { background: #d9f2df; color: #17612d; }
+.report-dismissed { background: #edf3f2; color: #526b73; }
+.detail-header { border-left: 5px solid var(--teal); }
+.detail-description { white-space: pre-wrap; line-height: 1.8; }
+.timeline-list { list-style: none; position: relative; padding-left: 1.6rem; }
+.timeline-list::before { content: ""; position: absolute; top: .45rem; bottom: .5rem; left: .45rem; width: 2px; background: #cbdedc; }
+.timeline-item { position: relative; padding: 0 0 1.5rem 1rem; }
+.timeline-item::before { content: ""; position: absolute; left: -1.45rem; top: .35rem; width: .75rem; height: .75rem; border: 2px solid #fff; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 2px var(--teal); }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-details { white-space: pre-wrap; line-height: 1.7; }
+.system-tag { color: #526b73; background: #edf3f2; border-radius: 999px; padding: .18rem .5rem; font-size: .72rem; font-weight: 700; }
+.stat-card { min-height: 110px; }
+.stat-number { color: var(--teal); font-size: 1.8rem; font-weight: 800; }
+.site-footer { color: #d8e7ea; background: var(--navy); }
+.empty-state { border: 1px dashed #bdcdcd; border-radius: 1rem; background: #fff; color: var(--muted); }
+.field-help { font-size: .84rem; color: var(--muted); }
+/* Source reliability bar (Phase 2), teal on the line colour */
+.score-bar { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; min-width: 110px; }
+.score-bar > div { height: 100%; background: var(--teal); }
+.score-bar.low > div { background: #b02a37; }
+.score-bar.mid > div { background: #d9a400; }
+@media (max-width: 575px) {
+  .hero-panel { border-radius: .85rem; }
+  .hero-panel .display-5 { font-size: 2rem; }
+}
