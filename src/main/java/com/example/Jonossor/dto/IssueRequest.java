@@ -7,9 +7,9 @@ import java.math.BigDecimal;
 public class IssueRequest {
     @NotBlank
     private String type;
-    @NotBlank @Size(min = 10, max = 200)
+    @NotBlank @Size(min = 10, max = 200, message = "Title must be between 10 and 200 characters.")
     private String title;
-    @NotBlank @Size(min = 50)
+    @NotBlank @Size(min = 50, message = "Description must be at least 50 characters.")
     private String description;
     @NotBlank @Size(max = 100)
     private String district;

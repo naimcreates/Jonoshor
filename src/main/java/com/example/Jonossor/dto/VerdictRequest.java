@@ -12,7 +12,7 @@ public class VerdictRequest {
     private ClaimStatus verdict;
     @NotNull
     private VerificationLevel level;
-    @NotBlank @Size(min = 10)
+    @NotBlank @Size(min = 10, message = "Verdict note must be at least 10 characters.")
     private String rationale;
     private List<@Size(max = 2048) String> sourceLinks;
 

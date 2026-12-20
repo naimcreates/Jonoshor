@@ -4,9 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class ClaimRequest {
-    @NotBlank @Size(min = 10, max = 200)
+    @NotBlank @Size(min = 10, max = 200, message = "Claim text must be between 10 and 200 characters.")
     private String title;
-    @NotBlank @Size(min = 20)
+    @NotBlank @Size(min = 20, message = "Explanation must be at least 20 characters.")
     private String statement;
     @Size(max = 2048)
     private String sourceLink;

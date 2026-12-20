@@ -10,7 +10,7 @@ public class ReportRequest {
     private ReportTargetType targetType;
     @NotNull
     private Long targetId;
-    @NotBlank @Size(min = 5, max = 1000)
+    @NotBlank @Size(min = 5, max = 1000, message = "Report reason must be between 5 and 1000 characters.")
     private String reason;
 
     public ReportRequest() { }
