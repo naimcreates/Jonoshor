@@ -118,13 +118,15 @@ export default function VerifierDashboardPage() {
                       {t('verifier.startReview')}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-primary"
-                    onClick={() => setOpenId(openId === claim.id ? null : claim.id)}
-                  >
-                    {t('verifier.giveVerdict')}
-                  </button>
+                  {claim.status === 'UNDER_REVIEW' && (
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      onClick={() => setOpenId(openId === claim.id ? null : claim.id)}
+                    >
+                      {t('verifier.giveVerdict')}
+                    </button>
+                  )}
                 </div>
 
                 {openId === claim.id && (
