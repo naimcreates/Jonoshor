@@ -1,36 +1,60 @@
-# জনস্বর (JONOSHOR)
+# JONOSHOR (জনস্বর)
 
-জনস্বর Bangladesh public-interest issues-এর একটি দীর্ঘমেয়াদি নথি। নাগরিকরা ইস্যু জমা দেন; প্রশাসক অনুমোদন করলে সেটি প্রকাশিত হয়; অনুমোদিত ইস্যুর অবস্থা ও টাইমলাইন পরে হালনাগাদ করা যায়। এই প্রকল্পের demo records সব কাল্পনিক।
+JONOSHOR is a public issue tracking system for Bangladesh. Citizens submit
+issues, an admin approves them, and everyone can follow the issue status and
+timeline. Citizens can also submit claims, and verifiers check those claims
+and give a verdict with evidence. All demo data in this project is fictional.
 
-## প্রযুক্তি
+The interface is available in Bangla and English.
 
-- Java 25, Spring Boot 4.2.0, Maven
-- Spring MVC, Spring Data JPA, Spring Security 7, Jakarta Validation
-- MySQL, BCrypt, stateless JWT (JJWT 0.12.x)
-- React 19 + TypeScript (Vite), Bootstrap 5 CSS; build করা frontend Spring Boot-ই serve করে
+## What is done
 
-ইন্টারফেসে বাংলা ও ইংরেজি বেছে নেওয়া যায়। ভাষা বদলালে user-submitted title, description, timeline text ও নাম মূল ভাষাতেই থাকে।
+**Phase 1 — Issue core**
 
-## চালু করা
+- Register, login, and JWT-based security
+- Submit, edit, search, filter, and sort issues (district, type, status)
+- Admin approval queue: approve or reject with a reason
+- Issue status flow with a public timeline
+- Roles: CITIZEN, VERIFIER, OFFICIAL, ADMIN
 
-আগে MySQL চালু করে database তৈরি করুন। Table নিজে বানাতে হবে না, app প্রথম run-এ তৈরি করে নেবে।
+**Phase 2 — Trust and evidence**
 
-```sql
-CREATE DATABASE jonoshor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+- Claims: submit a claim, optionally linked to an issue
+- Verification: a verifier starts the review, then gives a verdict
+  (VERIFIED, FALSE, or MISLEADING) with level, reason, and source links
+- Verdict history and a public correction log when a verdict changes
+- Evidence upload (file up to 10 MB) for claims and issues
+- Sources with a reliability score that changes with verdicts
+- Reports and moderation: users can report content, admin can hide it
 
-ডিফল্ট DB username `root`, password খালি। আপনার MySQL-এ password থাকলে run করার আগে environment variable দিন:
+Phase 3 and Phase 4 are not part of this build.
 
-```text
-DB_USERNAME=root
-DB_PASSWORD=your-mysql-password
-```
+## Tech stack
 
-### VS Code দিয়ে
+- Java 25, Spring Boot 4.2, Maven
+- Spring MVC, Spring Data JPA, Spring Security, Jakarta Validation
+- MySQL, BCrypt password hashing, stateless JWT
+- React 19 + TypeScript (Vite), Bootstrap 5
+- The built frontend is served by Spring Boot, so one jar runs everything
 
-1. VS Code-এ **Extension Pack for Java** (Microsoft) install করুন। JDK 25 না থাকলে extension download করতে বলবে।
-2. Project folder VS Code-এ খুলুন, তারপর Terminal → New Terminal।
-3. Backend চালান (React frontend-এর build করা file এর ভিতরেই আছে):
+## Run the full system
+
+You need JDK 25 and MySQL.
+
+1. Start MySQL and create the database (tables are created by the app):
+
+   ```sql
+   CREATE DATABASE jonoshor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+2. Run the app from the project folder.
+
+   Ubuntu / Linux:
+
+   ```bash
+   sudo systemctl start mysql
+   DB_PASSWORD=your-mysql-password ./mvnw spring-boot:run
+   ```
 
    Windows PowerShell:
 
@@ -38,16 +62,25 @@ DB_PASSWORD=your-mysql-password
    $env:DB_PASSWORD="your-mysql-password"; .\mvnw.cmd spring-boot:run
    ```
 
-   Mac/Linux:
+   If your MySQL root user has no password, just run `./mvnw spring-boot:run`
+   (Windows: `.\mvnw.cmd spring-boot:run`). The default DB user is `root`;
+   set `DB_USERNAME` if yours is different.
 
-   ```bash
-   DB_PASSWORD=your-mysql-password ./mvnw spring-boot:run
-   ```
+3. When the console shows `Started JonossorApplication`, open
+   http://localhost:8080
 
-   MySQL password না থাকলে শুধু `.\mvnw.cmd spring-boot:run` (Windows) বা `./mvnw spring-boot:run` (Mac/Linux) চালালেই হবে।
-4. Console-এ `Started JonossorApplication` এলে browser-এ খুলুন `http://localhost:8080`।
+In VS Code: install the Extension Pack for Java, open the project folder,
+open a terminal (Terminal → New Terminal), and run the same command.
 
-শুধু frontend-এ কাজ করতে চাইলে Node.js লাগবে। Backend 8080-তে চালু রেখে আরেকটা terminal-এ:
+## Run only the frontend
+
+You need Node.js. If it is missing:
+
+- Ubuntu: `curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -`
+  then `sudo apt install -y nodejs`
+- Windows: `winget install OpenJS.NodeJS.LTS`, then reopen the terminal
+
+Then, in both systems:
 
 ```bash
 cd frontend
@@ -55,144 +88,145 @@ npm install
 npm run dev
 ```
 
-তারপর খুলুন `http://localhost:5173`। Code বদলালে page নিজে update হবে, API call backend-এ যাবে।
+Open http://localhost:5173. The page updates live when you change code.
+Login and data need the backend running on port 8080; for design-only work
+the frontend can run alone.
 
-### IntelliJ IDEA দিয়ে
-
-Project IntelliJ-তে খুলুন, Maven tool window-তে `spring-boot:run` goal চালান, তারপর খুলুন `http://localhost:8080`। Unit test-এর জন্য `test` goal।
-
-Application configuration: `src/main/resources/application.properties`। Database URL-এ `useSSL=false`, `serverTimezone=Asia/Dhaka`, এবং `characterEncoding=utf8` আছে।
-
-## কাল্পনিক ডেমো অ্যাকাউন্ট
-
-Seeder কেবল user, issue, এবং timeline table-গুলো একসঙ্গে খালি থাকলে demo data যোগ করে। Password database-এ BCrypt hash হিসেবে রাখা হয়।
-
-| ইমেইল | পাসওয়ার্ড | ভূমিকা |
-| --- | --- | --- |
-| `admin@jonoshor.com` | `Admin@12345` | ADMIN |
-| `verifier@jonoshor.com` | `Verifier@12345` | VERIFIER |
-| `citizen@jonoshor.com` | `Citizen@12345` | CITIZEN |
-
-ডেমো issue ও organization নাম কাল্পনিক; demo source link `example.invalid` domain ব্যবহার করে।
-
-## API
-
-সব endpoint `/api`-এর নিচে JSON গ্রহণ/ফেরত দেয়। JWT প্রয়োজন এমন request-এ `Authorization: Bearer <token>` পাঠান।
-
-| Method | Path | Access | কাজ |
-| --- | --- | --- | --- |
-| POST | `/api/auth/register` | Public | Citizen নিবন্ধন; token ফেরত দেয় |
-| POST | `/api/auth/login` | Public | Login; token ফেরত দেয় |
-| GET | `/api/auth/me` | Authenticated | বর্তমান user |
-| GET | `/api/issues?keyword=&district=&status=&type=&sort=newest&page=0&size=10` | Public | দৃশ্যমান ইস্যু খোঁজা ও pagination; sort `newest`, `oldest`, `longestUnresolved` |
-| GET | `/api/issues/{id}` | Public/owner/admin | Issue details; pending/rejected issue-গুলো public নয় |
-| POST | `/api/issues` | Authenticated | ইস্যু জমা; status `PENDING_APPROVAL` |
-| PUT | `/api/issues/{id}` | Owner/admin | ইস্যু সম্পাদনা; owner কেবল pending/rejected অবস্থায় |
-| DELETE | `/api/issues/{id}` | Admin | ইস্যু মুছে ফেলা; `204` |
-| GET | `/api/issues/my` | Authenticated | বর্তমান user-এর জমা ইস্যু |
-| GET | `/api/issues/{id}/timeline` | Public/authorized | Timeline entries |
-| POST | `/api/issues/{id}/timeline` | Verifier/admin | অনুমোদিত ইস্যুতে manual timeline entry |
-| GET | `/api/admin/issues/pending` | Admin | অনুমোদনের অপেক্ষায় থাকা ইস্যু |
-| PUT | `/api/admin/issues/{id}/approve` | Admin | ইস্যু প্রকাশ |
-| PUT | `/api/admin/issues/{id}/reject` | Admin | `{ "reason": "..." }` দিয়ে প্রত্যাখ্যান |
-| PUT | `/api/admin/issues/{id}/status` | Admin/verifier | `{ "status": "UNDER_INVESTIGATION", "note": "..." }` দিয়ে বৈধ transition |
-| GET | `/api/admin/stats` | Admin | Status ও type অনুযায়ী সংখ্যা |
-| GET | `/api/meta/districts` | Public | 64 জেলার Bangla/English label ও সংরক্ষণের value |
-| GET | `/api/meta/issue-types` | Public | চার issue type ও Bangla label |
-
-সাধারণ error response: `{ "timestamp", "status", "error", "message", "path", "fieldErrors?" }`। Rate-limit হলে `429`, duplicate email হলে `409`, unauthenticated/unauthorized হলে JSON `401`/`403` ফেরত আসে। Citizen user 24 ঘণ্টায় সর্বোচ্চ 5টি ইস্যু জমা দিতে পারে।
-
-## বর্তমান manual check list
-
-এটি Phase 1 API ও UI-র manual check list; Phase 2-র claim/verification/evidence check নিচের Phase 2 অংশে আছে। Notifications, heatmap ও AI summary Phase 3/4-এর কাজ, এখনো করা হয়নি।
-
-1. Database তৈরি করে অ্যাপ চালান; database খালি থাকলে তিনটি demo user, 12টি fictional issue এবং প্রতিটি issue-তে 2–5টি timeline entry দেখুন। আবার restart করে duplicate seed হচ্ছে কি না দেখুন।
-2. Guest হিসেবে home page খুলুন: search, জেলা/status/type filter, sort, pagination, public issue details এবং timeline দেখুন। Pending/rejected issue public results-এ না থাকার বিষয়টি নিশ্চিত করুন।
-3. Register করুন: invalid email, 8 অক্ষরের কম password, duplicate email এবং সফল CITIZEN account response পরীক্ষা করুন। Login ও `GET /api/auth/me` চালান; logout-এর পর protected page-এ গেলে login-এ ফেরত যাওয়া দেখুন।
-4. Citizen হিসেবে valid issue জমা দিন: response `201` ও `PENDING_APPROVAL` হবে। `My Issues`-এ এটি দেখুন। Owner হিসেবে pending issue edit করুন; rejected issue edit করলে সেটি আবার approval queue-তে যায়। 24 ঘণ্টায় 5টি issue জমা দিয়ে 6-য় `429` পরীক্ষা করুন.
-5. Admin হিসেবে pending issue approve করুন; status `REPORTED` ও auto timeline entry দেখুন. অন্য issue-কে কমপক্ষে 10-character reason দিয়ে reject করুন; My Issues-এ rejection reason দেখুন.
-6. Verifier হিসেবে approved issue-তে manual timeline entry যোগ করুন. `REPORTED -> UNDER_INVESTIGATION`, `UNDER_INVESTIGATION -> IN_COURT/RESOLVED/STALLED`, `IN_COURT -> RESOLVED/STALLED`, এবং `STALLED -> UNDER_INVESTIGATION/IN_COURT` transition পরীক্ষা করুন; invalid transition `400` এবং resolved final থাকা নিশ্চিত করুন.
-7. Admin হিসেবে pending queue, approve/reject modal, status/type stats, এবং admin-only delete API পরীক্ষা করুন. Verifier-এর admin-only route access `403`; unauthenticated protected request `401` JSON ফেরত দেয়.
-8. Issue details page-এ category-specific fields, severity, unresolved days, chronological timeline, source links ও system tag দেখুন. Verifier/admin-এর timeline/status controls, citizen/guest-এর controls অনুপস্থিত থাকা নিশ্চিত করুন.
-9. `javascript:`-এর মতো link এবং HTML-সদৃশ user text দিয়ে দেখুন যে link গ্রহণ/রেন্ডার নিরাপদ থাকে এবং user text markup হিসেবে কার্যকর হয় না.
-
-Issue category edit করা হয় না: JPA SINGLE_TABLE entity-র discriminator subclass স্থির থাকে, তাই অন্য type-এ পরিবর্তন `400` দেয়।
-
-## Project layout
-
-Java source `src/main/java/com/example/Jonossor/`-এ `config`, `security`, `controller`, `service`, `repository`, `model`, `factory`, `state`, `dto`, `mapper`, এবং `exception` package-এ সাজানো। React frontend `frontend/`-এ; তার build `src/main/resources/static/`-এ রাখা হয়, যাতে এক jar-এই পুরো app চলে। Diagrams `docs/`-এ।
-
-## Phase 2: যাচাই ও প্রমাণ (Trust & Evidence)
-
-নাগরিকরা দাবি (claim) জমা দিতে পারেন। Verifier দাবি পর্যালোচনা করে
-VERIFIED / FALSE / MISLEADING রায় দেন, সঙ্গে level (COMMUNITY / EXPERT /
-OFFICIAL), কারণ ও সোর্স লিঙ্ক থাকে। রায় বদলালে পুরোনো রায় মুছে যায় না,
-নতুন রেকর্ড যোগ হয় এবং correction log-এ লেখা থাকে।
-
-| Method | Path | Access | কাজ |
-| --- | --- | --- | --- |
-| POST | `/api/claims` | Authenticated | দাবি জমা; status `UNVERIFIED`, চাইলে `issueId` দিয়ে ইস্যুর সঙ্গে যুক্ত |
-| GET | `/api/claims?keyword=&status=&issueId=&page=0&size=10` | Public | দাবির তালিকা ও pagination |
-| GET | `/api/claims/{id}` | Public | দাবির বিবরণ; hidden দাবি public নয় |
-| GET | `/api/claims/my` | Authenticated | নিজের জমা দেওয়া দাবি |
-| PUT | `/api/claims/{id}` | Owner/admin | সম্পাদনা; owner কেবল `UNVERIFIED` অবস্থায় |
-| GET | `/api/verifier/claims/queue` | Verifier/admin | যাচাইয়ের অপেক্ষায় থাকা দাবি, পুরোনো আগে |
-| PUT | `/api/verifier/claims/{id}/start-review` | Verifier/admin | `UNVERIFIED -> UNDER_REVIEW` |
-| PUT | `/api/verifier/claims/{id}/verdict` | Verifier/admin | `{verdict, level, rationale, sourceLinks[]}` দিয়ে রায় |
-| GET | `/api/claims/{id}/verifications` | Public | রায়ের ইতিহাস, নতুন আগে |
-| GET | `/api/claims/{id}/corrections` | Public | সংশোধনীর ইতিহাস |
-| POST | `/api/evidence` | Authenticated | multipart ফাইল আপলোড (`file`, `claimId` বা `issueId`, `description`); সর্বোচ্চ 10 MB; jpg/png/webp/gif/pdf/doc/docx/txt |
-| GET | `/api/evidence?claimId=` বা `?issueId=` | Public | প্রমাণের তালিকা |
-| GET | `/api/evidence/{id}/download` | Public | ফাইল ডাউনলোড |
-| DELETE | `/api/evidence/{id}` | Uploader/admin | প্রমাণ মুছে ফেলা |
-| POST | `/api/sources` | Authenticated | সোর্স যোগ করা; একই URL আবার দিলে `409` |
-| GET | `/api/sources` | Public | সোর্সের তালিকা, reliability score অনুযায়ী সাজানো |
-| POST | `/api/reports` | Authenticated | ইস্যু বা দাবির বিরুদ্ধে রিপোর্ট; একই বিষয়ে খোলা রিপোর্ট থাকলে `409` |
-| GET | `/api/admin/reports?status=` | Admin | রিপোর্টের তালিকা |
-| PUT | `/api/admin/reports/{id}/resolve` | Admin | `{action: DISMISS/HIDE_CONTENT/RESTORE_CONTENT, note}` |
-
-ভুল transition (যেমন review শুরুর আগেই রায়) দিলে `409` আসে। Hidden করা
-ইস্যু/দাবি public তালিকা ও বিবরণে দেখা যায় না।
-
-Source reliability score: প্রতিটি সোর্স 50 থেকে শুরু হয়। কোনো রায়ে সেই
-সোর্সের লিঙ্ক (একই URL বা একই host) থাকলে score বদলায় — VERIFIED হলে
-+5, MISLEADING হলে -5, FALSE হলে -10। Score 0 থেকে 100-এর মধ্যে থাকে।
-
-Evidence ফাইল disk-এ থাকে `app.upload-dir` ফোল্ডারে (ডিফল্ট `./uploads`,
-env `UPLOAD_DIR` দিয়ে বদলানো যায়)। ফাইলের নাম random হয়, আসল নাম শুধু
-metadata হিসেবে থাকে।
-
-## Production
-
-দুটি profile আছে: `dev` (ডিফল্ট, লোকাল কাজের জন্য) আর `prod`।
-
-Prod-এ সব secret environment থেকে আসে, কোনো default নেই। `DB_URL`,
-`DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` না দিলে অ্যাপ চালু হবে না।
-`JWT_SECRET` কমপক্ষে 32 byte হতে হবে। Prod-এ schema Flyway migration
-দিয়ে তৈরি হয় (`src/main/resources/db/migration/`, V1 = Phase 1,
-V2 = Phase 2; Phase 3-এর জন্য V3, Phase 4-এর জন্য V4 রাখা আছে) এবং
-Hibernate `ddl-auto=validate` থাকে। Dev-এ Flyway বন্ধ, Hibernate
-`ddl-auto=update` দিয়ে schema বানায়।
-
-Docker দিয়ে চালানো:
+After frontend changes, build it into the backend so the jar serves the
+new version:
 
 ```bash
-cp .env.example .env   # .env-এ আসল password ও JWT_SECRET বসান
-docker compose up --build
+cd frontend
+npm run build
 ```
 
-তারপর খুলুন `http://localhost:8080`। React frontend build করা অবস্থায়
-jar-এর ভেতর থেকেই serve হয়, আলাদা server লাগে না। Database খালি থাকলে
-demo account ও demo data নিজে থেকে তৈরি হয় (উপরে demo account-এর
-তালিকা আছে)। আসল ব্যবহারের আগে demo password বদলে নিন বা seeder বন্ধ
-করে নিজের admin বানান — seeder কেবল user/issue/timeline table একসঙ্গে
-খালি থাকলেই চলে।
+Then copy everything from `frontend/dist/` into
+`src/main/resources/static/` (replace the old files).
 
-অন্যান্য production বিষয়:
+## Demo accounts
 
-- Health check: `GET /actuator/health` public, বাকি actuator admin-only।
-- CORS: `CORS_ALLOWED_ORIGINS` env দিয়ে ঠিক করা যায় (comma দিয়ে আলাদা
-  করে একাধিক origin)। ডিফল্ট `http://localhost:5173` (Vite dev server)।
-- Login/register-এ প্রতি IP থেকে মিনিটে সর্বোচ্চ 10 বার চেষ্টা করা যায়,
-  বেশি হলে `429` আসে।
-- টিমের জন্য package layout ও merge নিয়ম `docs/ARCHITECTURE.md`-তে আছে।
+On first run with an empty database, the app creates demo users and demo
+data. Passwords are stored as BCrypt hashes.
+
+| Email | Password | Role |
+| --- | --- | --- |
+| admin@jonoshor.com | Admin@12345 | ADMIN |
+| verifier@jonoshor.com | Verifier@12345 | VERIFIER |
+| citizen@jonoshor.com | Citizen@12345 | CITIZEN |
+
+Demo issues, organisations, and source links are fictional.
+
+## Database file
+
+`database/jonoshor.sql` contains the full Phase 1 + Phase 2 schema
+(9 tables). You can import it with phpMyAdmin if you want to create the
+tables yourself. This is optional — the app also creates the tables on
+first run, and demo data comes from the seeder, not from the SQL file.
+
+## API summary
+
+All endpoints are under `/api` and use JSON. Send the JWT as
+`Authorization: Bearer <token>` for protected endpoints.
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Public | Register a citizen, returns token |
+| POST | `/api/auth/login` | Public | Login, returns token |
+| GET | `/api/auth/me` | Logged in | Current user |
+| GET | `/api/issues` | Public | Search, filter, sort, paginate issues |
+| GET | `/api/issues/{id}` | Public / owner / admin | Issue details |
+| POST | `/api/issues` | Logged in | Submit issue (starts as PENDING_APPROVAL) |
+| PUT | `/api/issues/{id}` | Owner / admin | Edit issue |
+| DELETE | `/api/issues/{id}` | Admin | Delete issue |
+| GET | `/api/issues/my` | Logged in | My submitted issues |
+| GET | `/api/issues/{id}/timeline` | Public / authorised | Issue timeline |
+| POST | `/api/issues/{id}/timeline` | Verifier / admin | Add timeline entry |
+| GET | `/api/admin/issues/pending` | Admin | Approval queue |
+| PUT | `/api/admin/issues/{id}/approve` | Admin | Publish issue |
+| PUT | `/api/admin/issues/{id}/reject` | Admin | Reject with a reason |
+| PUT | `/api/admin/issues/{id}/status` | Admin / verifier | Change issue status |
+| GET | `/api/admin/stats` | Admin | Counts by status and type |
+| GET | `/api/meta/districts` | Public | 64 districts (Bangla + English) |
+| GET | `/api/meta/issue-types` | Public | Issue types |
+| POST | `/api/claims` | Logged in | Submit a claim (starts UNVERIFIED) |
+| GET | `/api/claims` | Public | List claims, filter and paginate |
+| GET | `/api/claims/{id}` | Public | Claim details |
+| GET | `/api/claims/my` | Logged in | My claims |
+| PUT | `/api/claims/{id}` | Owner / admin | Edit claim (owner only while UNVERIFIED) |
+| GET | `/api/verifier/claims/queue` | Verifier / admin | Claims waiting for review |
+| PUT | `/api/verifier/claims/{id}/start-review` | Verifier / admin | UNVERIFIED → UNDER_REVIEW |
+| PUT | `/api/verifier/claims/{id}/verdict` | Verifier / admin | Give verdict with reason and sources |
+| GET | `/api/claims/{id}/verifications` | Public | Verdict history |
+| GET | `/api/claims/{id}/corrections` | Public | Correction history |
+| POST | `/api/evidence` | Logged in | Upload evidence file (max 10 MB) |
+| GET | `/api/evidence?claimId=` or `?issueId=` | Public | List evidence |
+| GET | `/api/evidence/{id}/download` | Public | Download evidence file |
+| DELETE | `/api/evidence/{id}` | Uploader / admin | Delete evidence |
+| POST | `/api/sources` | Logged in | Add a source |
+| GET | `/api/sources` | Public | Sources sorted by reliability score |
+| POST | `/api/reports` | Logged in | Report an issue or claim |
+| GET | `/api/admin/reports` | Admin | Report list |
+| PUT | `/api/admin/reports/{id}/resolve` | Admin | Dismiss, hide, or restore content |
+
+Rules worth knowing:
+
+- A citizen can submit at most 5 issues in 24 hours.
+- A verdict can only be given after review starts; wrong order returns 409.
+- Source score starts at 50. A cited source gains +5 for VERIFIED,
+  loses 5 for MISLEADING, and loses 10 for FALSE. Score stays within 0–100.
+- Hidden issues and claims do not appear in public lists or details.
+- Errors return `{ timestamp, status, error, message, path, fieldErrors? }`.
+
+## Project structure
+
+```text
+src/main/java/com/example/Jonossor/
+  config/       app configuration
+  security/     JWT filter, user details, rate limit
+  controller/   REST endpoints
+  service/      business logic
+  repository/   Spring Data JPA repositories
+  model/        entities and enums
+  factory/      issue factory by category
+  state/        verification state pattern
+  dto/          request and response objects
+  mapper/       entity to DTO mapping
+  exception/    custom exceptions and error handling
+frontend/src/
+  features/     issues, claims, verification, admin, auth, sources
+  shared/       api client, components, i18n, types
+  routes.tsx    all routes in one place (Phase 3/4 section is marked)
+database/       jonoshor.sql schema file
+docs/           architecture notes and diagrams
+```
+
+Team rules for branches, merging, and where new code goes are in
+`CONTRIBUTING.md`. Package layout details are in `docs/ARCHITECTURE.md`.
+
+## Configuration
+
+Two profiles: `dev` (default, for local work) and `prod`.
+
+- Dev: DB defaults to `root` with empty password (override with
+  `DB_USERNAME` / `DB_PASSWORD`); Hibernate creates and updates the schema.
+- Prod: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` must be
+  set in the environment — the app will not start without them.
+  `JWT_SECRET` must be at least 32 bytes. Schema is created by Flyway
+  migrations in `src/main/resources/db/migration/` (V1 = Phase 1,
+  V2 = Phase 2; V3 and V4 are reserved for Phase 3 and Phase 4), and
+  Hibernate only validates it.
+- Evidence files are stored on disk in `./uploads`
+  (change with the `UPLOAD_DIR` environment variable).
+- Health check: `GET /actuator/health` is public.
+- CORS origins can be set with `CORS_ALLOWED_ORIGINS`
+  (default `http://localhost:5173` for the Vite dev server).
+- Login and register are limited to 10 attempts per minute per IP.
+
+## Tests
+
+```bash
+./mvnw test
+```
+
+38 tests cover the services and a full flow: register → issue → approve →
+claim → review → verdict → evidence → report → hide.
