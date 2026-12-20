@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class ReportRequest {
-    @NotNull
+    @NotNull(message = "Please choose what you are reporting.")
     private ReportTargetType targetType;
-    @NotNull
+    @NotNull(message = "Report target is required.")
     private Long targetId;
     @NotBlank @Size(min = 5, max = 1000, message = "Report reason must be between 5 and 1000 characters.")
     private String reason;

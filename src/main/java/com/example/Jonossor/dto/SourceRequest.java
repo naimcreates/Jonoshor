@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class SourceRequest {
-    @NotBlank @Size(max = 200)
+    @NotBlank(message = "Source name is required.") @Size(max = 200, message = "Source name must be at most 200 characters.")
     private String name;
-    @NotBlank @Size(max = 2048)
+    @NotBlank(message = "Source URL is required.") @Size(max = 2048, message = "Source URL is too long.")
     private String url;
     private SourceType type;
 

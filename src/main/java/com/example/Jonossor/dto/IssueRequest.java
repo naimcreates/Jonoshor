@@ -5,15 +5,15 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 public class IssueRequest {
-    @NotBlank
+    @NotBlank(message = "Please select an issue type.")
     private String type;
     @NotBlank @Size(min = 10, max = 200, message = "Title must be between 10 and 200 characters.")
     private String title;
     @NotBlank @Size(min = 50, message = "Description must be at least 50 characters.")
     private String description;
-    @NotBlank @Size(max = 100)
+    @NotBlank(message = "Please select a district.") @Size(max = 100, message = "District name is too long.")
     private String district;
-    @Size(max = 2048)
+    @Size(max = 2048, message = "Source link is too long.")
     private String sourceLink;
     private BigDecimal estimatedAmountBdt;
     private String accusedOrganization;

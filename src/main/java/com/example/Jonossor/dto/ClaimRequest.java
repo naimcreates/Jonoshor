@@ -8,7 +8,7 @@ public class ClaimRequest {
     private String title;
     @NotBlank @Size(min = 20, message = "Explanation must be at least 20 characters.")
     private String statement;
-    @Size(max = 2048)
+    @Size(max = 2048, message = "Source link is too long.")
     private String sourceLink;
     private Long issueId;
 

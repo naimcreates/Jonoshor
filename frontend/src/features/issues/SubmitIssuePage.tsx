@@ -78,7 +78,7 @@ export default function SubmitIssuePage() {
           <h1 className="h2 mt-2">{t('submit.title')}</h1>
           <p className="text-secondary">{t('submit.intro')}</p>
           <ErrorAlert error={error} />
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={submit}>
         <div className="row g-3">
           <div className="col-md-6">
             <label className="form-label" htmlFor="s-type">{t('submit.type')}</label>

@@ -55,15 +55,15 @@ export default function SubmitClaimPage() {
           <h1 className="h2 mt-2">{t('submitClaim.title')}</h1>
           <p className="text-secondary">{t('submitClaim.intro')}</p>
           <ErrorAlert error={error} />
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={submit}>
         <div className="mb-3">
           <label className="form-label" htmlFor="sc-title">{t('submitClaim.titleLabel')}</label>
-          <input id="sc-title" type="text" className="form-control" required minLength={5} maxLength={200}
+          <input id="sc-title" type="text" className="form-control" required minLength={10} maxLength={200}
             value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
         <div className="mb-3">
           <label className="form-label" htmlFor="sc-statement">{t('submitClaim.statement')}</label>
-          <textarea id="sc-statement" className="form-control" rows={5} required minLength={10}
+          <textarea id="sc-statement" className="form-control" rows={5} required minLength={20}
             value={statement} onChange={(e) => setStatement(e.target.value)} />
           <div className="form-text">{t('submitClaim.statementHelp')}</div>
         </div>

@@ -8,13 +8,13 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public class VerdictRequest {
-    @NotNull
+    @NotNull(message = "Please choose a verdict.")
     private ClaimStatus verdict;
-    @NotNull
+    @NotNull(message = "Please choose a verification level.")
     private VerificationLevel level;
     @NotBlank @Size(min = 10, message = "Verdict note must be at least 10 characters.")
     private String rationale;
-    private List<@Size(max = 2048) String> sourceLinks;
+    private List<@Size(max = 2048, message = "Source link is too long.") String> sourceLinks;
 
     public VerdictRequest() { }
     public ClaimStatus getVerdict() { return verdict; }
